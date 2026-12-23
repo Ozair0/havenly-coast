@@ -1,11 +1,30 @@
-# Havenly
+# Havenly — California coastal homes
 
-Homes along the California coast
+[Browse the homes](https://havenly-coast.vercel.app/)
 
-Standalone responsive site for reference 39. Open index.html or serve this directory with any static server. On Vercel choose Other with the repository root and no build step. No dependencies, secrets or external assets are required. Test the menu, property details, saved places and request drafts at desktop and phone widths. Reduced motion is supported.
+[![Havenly’s coastal home search with a sunset villa and purchase, price and location controls](./preview.webp)](https://havenly-coast.vercel.app/)
 
-Search the six local listings by purchase or rental, budget and area. The prices switch between purchase and monthly rent.
+A six-home property finder for three distinct settings along the California coast. Start with a neighborhood photo tour, then narrow the listings by location, budget and whether you want to rent or buy.
 
-## Before commercial use
+## Try a search
 
-This is a demonstration with original AI-generated architectural imagery and fictional inventory. Replace sample data at the beginning of app.js and in index.html, verify all claims, and connect a real booking or contact service before accepting requests. The forms generate local drafts only. Favorites use browser storage. Search indexing is disabled for the demo. Font licenses are in assets.
+Choose **For rent** and **Malibu** to find West Beach. Open the listing, save it, then remove the location filter to compare homes in Topanga and Santa Monica. Switch to **For sale** to see the budget choices change from monthly rent to purchase prices.
+
+The results count updates after a search. If a combination returns no homes, clear the filters to restore the collection. Saved listings remain in the same browser across visits.
+
+## Develop locally
+
+Open `index.html` in a browser. For an HTTP preview, run `python -m http.server 8000` from this folder and open [localhost](http://localhost:8000/). No installation or build is required.
+
+| File | What to change |
+| --- | --- |
+| `index.html` | Neighborhood copy, search choices and cards |
+| `app.js` | Property details, price bands and filtering |
+| `style.css` | Typography, search layout and responsive breakpoints |
+| `experience.js` and `experience.css` | Scroll effects, keyboard navigation and reduced motion |
+
+Use matching values in each HTML card and its JavaScript listing. The site uses native form controls, browser storage and native touch scrolling. The locally bundled [Lenis library](./assets/lenis-license.txt) adds desktop wheel smoothing under MIT.
+
+## Demo data
+
+Properties, prices and testimonials are fictional. Images are AI-generated. Tour and seller requests can be downloaded as drafts. No information goes to an agent. [Manrope](./assets/manrope.txt) is served locally with its font license.

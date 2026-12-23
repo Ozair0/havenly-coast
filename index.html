@@ -6,17 +6,28 @@
 <meta name="description" content="Homes along the California coast">
 <meta name="robots" content="noindex">
 <title>Havenly — Homes along the California coast</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Havenly — Homes along the California coast">
+<meta property="og:url" content="https://havenly-coast.vercel.app/">
+<meta property="og:image" content="https://havenly-coast.vercel.app/preview.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
-<link rel="preload" as="image" href="assets/39.webp">
+<link rel="preload" fetchpriority="high" as="image" href="assets/39.webp">
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
+<link rel="stylesheet" href="experience.css">
+<script defer src="lenis.min.js"></script>
+<script defer src="experience.js"></script>
 </head>
 <body id="top">
 <main>
-<div class="hero">
+<div class="hero" data-progress="opening">
  <img class="cover" src="assets/39.webp" alt="A glass villa at sunset on the Pacific coast"><div class="veil"></div>
  <header><a class="brand" href="#top">Havenly</a><nav><button class="active" data-mode="0">Buy</button><button data-mode="1">Rent</button><button data-inquire="Sell a home">Sell</button><a href="#about">About</a><button data-inquire="Talk to an agent">Contact</button></nav><button data-saved class="action">Saved ♡</button><button class="menu round" aria-label="Navigation" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path d="M2 8h20M2 16h20"/></svg></button></header>
- <h1><b>Coastal homes</b> for a<br>slower kind of life</h1>
+ <div class="lead"><div class="region"><i></i> Southern California &nbsp; / &nbsp; 34° N</div>
+ <h1><span><b>Coastal homes</b> for a</span><br><span>slower kind of life</span></h1>
+ </div>
+ <div class="tour-tabs" role="group" aria-label="Featured view"><button aria-pressed="true" data-scene="39">01 <span>Ocean</span></button><button data-scene="coast" aria-pressed="false">02 <span>Hills</span></button></div>
  <form id="search">
  <label>Looking for<select name="mode"><option>For sale</option><option>For rent</option></select></label>
  <label>Price range<select name="price"></select></label>
@@ -26,19 +37,31 @@
 </div>
 <section class="section" id="about">
  <h2>Find a <b>place to live</b><br><span>and room to breathe</span></h2>
- <div class="story"><div><strong>03<small>Local markets</small></strong><h3>A closer look</h3><p>Compare the trailheads, beaches and daily routines that make each neighborhood different.</p></div>
- <figure><img loading="lazy" src="assets/p1.webp" alt="Timber home among the trees"><a href="#homes">Start with<br>the place<br><b>you love.</b><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></figure>
- <div><h3>From the first tour</h3><p>Bring your shortlist. We’ll help you plan a route and work through the details at each stop.</p></div></div>
+ <div class="story" data-progress="view"><div data-appear><strong>03<small>Local markets</small></strong><h3>A closer look</h3><p>Compare the trailheads, beaches and daily routines that make each neighborhood different.</p></div>
+ <figure><div class="story-view"><img loading="lazy" src="assets/p1.webp" alt="Timber home among the trees"></div><a href="#homes">Start with<br>the place<br><b>you love.</b><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></figure>
+ <div data-appear><h3>From the first tour</h3><p>Bring your shortlist. We’ll help you plan a route and work through the details at each stop.</p></div></div>
 </section>
-<section class="section" id="homes"><div class="row"><h2 id="result" aria-live="polite">Featured <b>homes</b></h2><button class="pill" id="reset" hidden>Clear filters ×</button></div><div class="grid"><button class="tile" data-item="0"><figure><img loading="lazy" src="assets/p0.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Cove House</h3><p>Malibu · $3,850,000</p></button><button class="tile" data-item="1"><figure><img loading="lazy" src="assets/p1.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Cedar Fold</h3><p>Topanga · $1,740,000</p></button><button class="tile" data-item="2"><figure><img loading="lazy" src="assets/p2.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Vista Lofts</h3><p>Santa Monica · $6,200/mo</p></button><button class="tile" data-item="3"><figure><img loading="lazy" src="assets/p3.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Orchard Lane</h3><p>Topanga · $8,900/mo</p></button><button class="tile" data-item="4"><figure><img loading="lazy" src="assets/p4.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Ocean Avenue</h3><p>Santa Monica · $1,580,000</p></button><button class="tile" data-item="5"><figure><img loading="lazy" src="assets/p5.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>West Beach</h3><p>Malibu · $12,500/mo</p></button></div><p hidden id="empty">No matches. Try another price range or clear the filters.</p></section>
+<section id="neighborhoods" data-progress="view">
+<div class="area-frame"><img id="area-image" src="assets/coast.webp" loading="lazy" alt="Pacific Coast Highway at Malibu"></div>
+<div class="area-copy" data-appear><small>Neighborhood guide &nbsp; / &nbsp; <span id="area-count">01 – 03</span></small>
+<h2 id="area-name" aria-live="polite">Malibu</h2>
+<p id="area-description">A morning walk at Point Dume. A late swim before dinner. Follow the coast to homes with uninterrupted ocean views.</p>
+<button class="action" id="area-find">See Malibu homes ↗</button>
+</div>
+<div class="area-select" role="group" aria-label="Explore neighborhoods"><button aria-pressed="true">Malibu</button><button aria-pressed="false">Topanga</button><button aria-pressed="false">Santa Monica</button></div>
+</section>
+<section class="section" id="homes"><div class="row"><h2 id="result" aria-live="polite">Featured <b>homes</b></h2><div class="row control-set"><button class="pill" id="reset" hidden>Clear filters ×</button>
+<select aria-label="Sort properties" id="sort"><option value="default">Recommended</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></div></div>
+<div id="chips"></div><div class="grid"><button class="tile" data-item="0"><figure><img loading="lazy" src="assets/p0.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Cove House</h3><p>Malibu · $3,850,000</p></button><button class="tile" data-item="1"><figure><img loading="lazy" src="assets/p1.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Cedar Fold</h3><p>Topanga · $1,740,000</p></button><button class="tile" data-item="2"><figure><img loading="lazy" src="assets/p2.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Vista Lofts</h3><p>Santa Monica · $6,200/mo</p></button><button class="tile" data-item="3"><figure><img loading="lazy" src="assets/p3.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Orchard Lane</h3><p>Topanga · $8,900/mo</p></button><button class="tile" data-item="4"><figure><img loading="lazy" src="assets/p4.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>Ocean Avenue</h3><p>Santa Monica · $1,580,000</p></button><button class="tile" data-item="5"><figure><img loading="lazy" src="assets/p5.webp" alt=""><span class="round"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></span></figure><h3>West Beach</h3><p>Malibu · $12,500/mo</p></button></div><p hidden id="empty">No matches. Try another price range or clear the filters.</p></section>
 <section class="section reviews"><h2>Life <b>after the move</b></h2><div class="grid">
-<article>“We thought we wanted the beach until we saw the morning light through those oak trees.”<b>Alex · Topanga</b></article>
-<article>“A short walk to the school gate made more of a difference than a fourth bedroom.”<b>Nora · Santa Monica</b></article>
-<article>“We toured three places on a Saturday. The first one still felt right on Sunday.”<b>Ellis · Malibu</b></article>
+<article data-stagger>“We thought we wanted the beach until we saw the morning light through those oak trees.”<b>Alex · Topanga</b></article>
+<article data-stagger>“A short walk to the school gate made more of a difference than a fourth bedroom.”<b>Nora · Santa Monica</b></article>
+<article data-stagger>“We toured three places on a Saturday. The first one still felt right on Sunday.”<b>Ellis · Malibu</b></article>
 </div></section>
-<section class="section join"><h2>MAKE YOUR<br><span>NEXT MOVE</span></h2><button class="action" data-inquire="Talk to an agent">Start a conversation <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></button></section>
+<section class="section join" data-progress="view"><h2>MAKE YOUR<br><span>NEXT MOVE</span></h2><button class="action" data-inquire="Talk to an agent">Start a conversation <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M5 5h14v14"/></svg></button></section>
 
 </main>
+<div class="voyage" inert><a href="#top" aria-label="Return to search">↑</a><a href="#neighborhoods">Areas</a><a href="#homes">Homes</a><button class="primary" data-saved>Saved ♡</button></div>
 <footer><a href="#top" class="brand">Havenly</a><span>Design concept · Illustrative properties and pricing</span><button data-saved>Saved places ♡</button><a href="#top">Back to top ↑</a></footer>
 <dialog aria-label="Property information"><button class="round close" aria-label="Close dialog">✕</button><div id="content"></div></dialog>
 </body>

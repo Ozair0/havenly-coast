@@ -57,6 +57,7 @@ menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
 function display(html){
   $('#content').innerHTML = html;
+  panel.setAttribute('aria-label', $('#content h2')?.textContent || brand);
   if(!panel.open)panel.showModal();
   panel.scrollTop=0;
   $('.close').focus({preventScroll:true});
@@ -67,21 +68,64 @@ const key=document.title+'-saved';
 let saved=[];
 try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
 function saveLabel(i){return saved.includes(i)?'♥ Saved':'♡ Save'}
-function detail(i){
+function markSaved(){
+  for (const tile of $$('.tile[data-item]')) tile.classList.toggle('is-kept',saved.includes(Number(tile.dataset.item)));
+  for (const button of $$('[data-saved]')) {
+    if (!button.dataset.caption) button.dataset.caption=button.textContent.trim();
+    button.setAttribute('aria-label',button.dataset.caption+' ('+saved.length+')');
+  }
+}
+saved=Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&items[i]):[];
+markSaved();
+function detail(i,focus){
   const [name,info,photo,body]=items[i];
+  const visible=$$('.tile[data-item]').filter(el=>!el.hidden).map(el=>Number(el.dataset.item));
+  const choices=visible.includes(i)?visible:items.map((_,j)=>j);
+  const index=choices.indexOf(i);
   display(`<img class="detail" src="assets/${photo}.webp" alt="${name}">
-    <div class="inner"><div class="eyebrow">${brand}</div><h2>${name}</h2>
-    <b>${info}</b><p>${body}</p><div class="row"><button class="action" data-inquire="${name}">${cta} ↗</button>
-    <button class="pill" id="save">${saveLabel(i)}</button></div></div>`);
+    <div class="inner"><div class="switches" ${choices.length===1?'hidden':''}>
+    <button aria-label="Previous property" id="prev-property">←</button>
+    <span aria-live="polite">${brand} &nbsp; / &nbsp; ${index+1} of ${choices.length}</span>
+    <button aria-label="Next property" id="next-property">→</button></div>
+    <h2>${name}</h2><b>${info}</b><p>${body}</p><div class="row">
+    <button class="action" data-inquire="${name}">${cta} ↗</button>
+    <button class="pill" id="save" aria-pressed="${saved.includes(i)}">${saveLabel(i)}</button></div></div>`);
+  panel.setAttribute('aria-label',name);
+  const change=(step)=>{
+    if(choices.length>1)detail(choices[(index+step+choices.length)%choices.length],step>0?'#next-property':'#prev-property');
+  };
+  $('#next-property').onclick=()=>change(1);
+  $('#prev-property').onclick=()=>change(-1);
+  if (focus) $(focus).focus({preventScroll:true});
+  const picture=$('dialog .detail');
+  if(!motion.matches) picture.animate([{opacity:.35},{opacity:1}],{duration:245});
+  let start;
+  picture.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  picture.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    const dy=e.changedTouches[0].clientY-start.clientY;
+    if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy))change(dx<0?1:-1);
+    start=null;
+  },{passive:true});
   $('#save').onclick=()=>{
     saved=saved.includes(i)?saved.filter(n=>n!==i):saved.concat(i);
     try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
     $('#save').textContent=saveLabel(i);
+    $('#save').setAttribute('aria-pressed',saved.includes(i));
+    markSaved();
   };
 }
+panel.addEventListener('keydown',e=>{
+  if(!$('#next-property')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    $(e.key==='ArrowLeft'?'#prev-property':'#next-property').click();
+  }
+});
 function shortlist(){
   display(`<div class="inner"><div class="eyebrow">${brand}</div><h2>Saved places</h2>`+
-    (saved.length?saved.map(i=>`<p><button data-item="${i}">${items[i][0]} ↗</button></p>`).join(''):'<p>Open a property and select Save to keep it here on this device.</p>')+'</div>');
+    (saved.length?saved.map(i=>`<button class="saved-line" data-item="${i}"><img alt="" src="assets/${items[i][2]}.webp"><span>${items[i][0]}<small>${items[i][1]}</small></span>↗</button>`).join(''):'<p>Open a property and select Save to keep it here on this device.</p><button class="action" data-item="0">Browse the collection ↗</button>')+'</div>');
 }
 function inquiry(topic){
   const today=new Date();
@@ -123,19 +167,88 @@ function prices(){
 prices();
 mode.onchange=prices;
 $$('[data-mode]').forEach((b,i)=>b.onclick=()=>{mode.selectedIndex=i;prices();area.selectedIndex=0;$('#search').requestSubmit()});
-function runSearch(all=false){
+const listingCards=$$('#homes .tile');
+const pricesInUSD=[3850000,1740000,6200,8900,1580000,12500];
+const rental=i=>items[i][1].includes('/mo');
+listingCards.forEach((el,i)=>{
+  el.querySelector('figure').dataset.badge=rental(i)?'For rent':'For sale';
+  const stats=document.createElement('span');
+  stats.className='stats';
+  stats.textContent=items[i][3].split('. ')[0];
+  el.append(stats);
+});
+let activeMode=null;
+function runSearch(all=false, regionOnly=false){
+  activeMode=all||regionOnly?null:mode.selectedIndex;
+  if(all) {area.selectedIndex=0;price.selectedIndex=0;$('#sort').selectedIndex=0}
+  const list=$('#homes .grid'),sort=$('#sort').value;
+  const ordered=listingCards.map((_,i)=>i);
+  if(sort!=='default')ordered.sort((i,j)=>Number(rental(i))-Number(rental(j))||(pricesInUSD[i]-pricesInUSD[j])*(sort==='asc'?1:-1));
   let count=0;
-  $$('.tile').forEach((el,i)=>{
-    const info=items[i][1];
-    const rent=info.includes('/mo');
-    const cost=Number(info.split('$')[1].replace(/[^0-9]/g,''));
-    const low=cost<=(rent?9000:2000000);
-    el.hidden=!all && (rent!==!!mode.selectedIndex || (area.selectedIndex && !info.startsWith(area.value)) || (price.selectedIndex && low!==(price.selectedIndex===1)));
+  for(const i of ordered){
+    const el=listingCards[i],info=items[i][1];
+    const low=pricesInUSD[i]<=(rental(i)?9000:2000000);
+    el.hidden=!!((activeMode!==null && rental(i)!==Boolean(activeMode)) ||
+      (area.selectedIndex && !info.startsWith(area.value)) ||
+      (price.selectedIndex && low!==(price.selectedIndex===1)));
+    list.append(el);
     if(!el.hidden)count++;
-  });
-  $('#result').textContent=all?'Featured homes':count+' '+(count===1?'home':'homes')+(mode.selectedIndex?' for rent':' for sale');
-  $('#reset').hidden=all;
+  }
+  const filters=$('#chips');
+  filters.replaceChildren();
+  const addFilter=(el,fn)=>{
+    const b=document.createElement('button');
+    b.textContent=el.selectedOptions[0].text+'  ×';
+    b.setAttribute('aria-label','Remove '+el.selectedOptions[0].text);
+    b.onclick=fn;
+    filters.append(b);
+  };
+  if(activeMode!==null)addFilter(mode,()=>{price.selectedIndex=0;runSearch(false,true)});
+  if(area.selectedIndex)addFilter(area,()=>{area.selectedIndex=0;runSearch(false,activeMode===null)});
+  if(price.selectedIndex)addFilter(price,()=>{price.selectedIndex=0;runSearch()});
+  if(!filters.childElementCount && sort!=='default')filters.textContent='Sale prices first, then monthly rents.';
+  $('#result').textContent=count===items.length?'Featured homes':count+' '+(count===1?'home':'homes')+(activeMode===null?'':activeMode?' for rent':' for sale');
+  $('#reset').hidden=!filters.childElementCount && sort==='default';
   $('#empty').hidden=!!count;
 }
 $('#search').onsubmit=e=>{e.preventDefault();runSearch();$('#homes').scrollIntoView()};
+$('#sort').onchange=()=>runSearch(false,activeMode===null);
 $('#reset').onclick=()=>{$('#search').reset();prices();runSearch(true)};
+const districts=[
+ ['coast','Pacific Coast Highway at Malibu',$('#area-description').textContent],
+ ['p1','A cabin under the oaks in Topanga','Canyon trails weave between oak trees and hillside studios. Look for a shaded deck and a little space between neighbors.'],
+ ['p2','An open lounge in Santa Monica','Bike to the farmers market and take the long way back along the beach. These apartments keep the city close at hand.']
+];
+let district=0;
+function swapView(img,src,alt){
+  const loader=new Image();
+  img.dataset.wanted=src;
+  loader.onload=()=>{
+    if(img.dataset.wanted!==src)return;
+    img.src=src;img.alt=alt;
+    if (!motion.matches) img.animate([{opacity:.25,transform:'scale(1.09)'},{opacity:1,transform:'scale(1)'}],{duration:800,easing:'cubic-bezier(.16,.75,.2,1)'});
+  };
+  loader.src=src;
+}
+$$('.tour-tabs button').forEach((b,i)=>b.onclick=()=>{
+  $$('.tour-tabs button').forEach(el=>el.setAttribute('aria-pressed',b===el));
+  swapView($('.hero>.cover'),'assets/'+b.dataset.scene+'.webp',i?districts[0][1]:'Poolside at sunset');
+});
+$$('.area-select button').forEach((button,i)=>button.onclick=()=>{
+  if(i===district)return;
+  district=i;
+  $$('.area-select button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  const [photo,alt,desc]=districts[i];
+  swapView($('#area-image'),'assets/'+photo+'.webp',alt);
+  $('#area-name').textContent=button.textContent;
+  $('#area-count').textContent='0'+(i+1)+' – 03';
+  $('#area-description').textContent=desc;
+  $('#area-find').textContent='See '+button.textContent+' homes ↗';
+  if(!motion.matches) $('.area-copy').animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:360});
+});
+$('#area-find').onclick=()=>{
+  area.selectedIndex=district+1;
+  price.selectedIndex=0;
+  runSearch(false,true);
+  $('#homes').scrollIntoView();
+};
